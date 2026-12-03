@@ -8,3 +8,13 @@
 3. バージョンを確認する
    1. lsb_release -a
    2. >VERSION="26.04.1 LTS (Resolute Raccoon)"
+
+### aptの確認
+1. apt確認
+   1. . apt update
+2. 既存更新
+   1. apt upgrade -y
+3. インストール済み確認
+   1. apt list --installed
+4. インストールしとく
+   1. apt install -y vim less
