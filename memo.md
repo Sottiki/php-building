@@ -53,3 +53,20 @@
    3. 他にも色々追加してみる
       1. ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc --enable-mbstring --with-openssl --with-zlib --enable-fpm
       2. 前回のconfigを確認するコマンド? cat config.nice
+         1. なんか8.6のプレフィックスが抜けてた。
+            1. =>ドッカー抜けたから変数が空になってた
+            2. 次やるときは、`echo $V`と`V=8.6.0`を忘れないようにする
+4. コンパイするする(make)
+   1. make -j"$(nproc)"
+      1. -j(整数)：指定した数のコアで並列でコンパイするオプション
+      2. nprocは使えるCPUコアの数。
+      3. =>```Build complete.\Don't forget to run 'make test'.```
+   2. make test
+      1. => OK
+   3. find . -name "*.phpt" | wc -l 
+      1. 23731件もテストファイルがあった
+      2. テスト結果も特に問題はなさそう
+      3. php_ini_loaded_file() function [ext/standard/tests/ini_info/php_ini_loaded_file.phpt]
+         1. cat ext/standard/tests/ini_info/php_ini_loaded_file.diff
+            1. どうやら勝手に作られるiniファイルが原因でテストの期待値と一致しなかったらしい
+         2. sapi/cli/php run-tests.php -p sapi/cli/php ext/standard/tests/ini_info/php_ini_loaded_file.phpt だと検証用のiniが生成されないので通ったっぽい
