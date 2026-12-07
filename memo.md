@@ -37,3 +37,6 @@
    5. configure と README.md があることを確認
       1. cd php-$V
       2. ll
+3. configure
+   1. とりあえずconfigure
+      1. ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc
