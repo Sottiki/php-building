@@ -40,3 +40,16 @@
 3. configure
    1. とりあえずconfigure
       1. ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc
+   2. オプションを追加してみる
+      1. ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc --enable-mbstring
+      2. onigurumaがないと言われた
+      3. apt search oniguruma 
+         1. libonig-dev
+         2. apt search oniguruma
+            1. -> なんかそれっぽいのヒットしなかったのでネットで調べる キーワードとしてはonigらしい
+            2. ※そもそもonigurumaはサポート終了してるらしい
+         3. apt install -y libonig-dev
+      4. configure => OK
+   3. 他にも色々追加してみる
+      1. ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc --enable-mbstring --with-openssl --with-zlib --enable-fpm
+      2. 前回のconfigを確認するコマンド? cat config.nice
