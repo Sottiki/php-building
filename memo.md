@@ -18,3 +18,22 @@
    1. apt list --installed
 4. インストールしとく
    1. apt install -y vim less
+
+### ビルドに必要なものをいれる
+1. ビルドに必要なもの
+   1. apt install -y build-essential pkg-config libxml2-dev libsqlite3-dev
+      1. エラー出たので、apt update実施して再チャレンジでOK
+   2. apt install -y wget ca-certificates xz-utils
+   3. gcc --version && make --version   # 入ったことを確認
+2. phpのソース取得
+   1. バージョン固定
+      1. V=8.6.0
+   2. ソースダウンロード
+      1. wget https://www.php.net/distributions/php-$V.tar.xz
+   3. # php.net のダウンロードページのものと確認しとく
+      1. sha256sum php-$V.tar.xz
+   4. 展開
+      1. tar xf php-$V.tar.xz
+   5. configure と README.md があることを確認
+      1. cd php-$V
+      2. ll
