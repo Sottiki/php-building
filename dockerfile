@@ -12,3 +12,11 @@ RUN apt install -y vim\
                     wget\
                     ca-certificates\
                     xz-utils
+
+# PHPのバージョンを指定するため変数にしておく
+ARG PHP_VERSION=8.6.0
+
+# PHPのソースコードをダウンロードして展開する
+WORKDIR /usr/local/src
+RUN wget https://www.php.net/distributions/php-${PHP_VERSION}.tar.xz
+RUN tar xf php-${PHP_VERSION}.tar.xz
