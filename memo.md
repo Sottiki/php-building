@@ -11,7 +11,7 @@
 
 ### aptの確認
 1. apt確認
-   1. . apt update
+   1. apt update
 2. 既存更新
    1. apt upgrade -y
 3. インストール済み確認
@@ -26,15 +26,15 @@
    2. apt install -y wget ca-certificates xz-utils
    3. gcc --version && make --version   # 入ったことを確認
 2. phpのソース取得
-   1. バージョン固定
+   2. cd /usr/local/src
       1. V=8.6.0
-   2. ソースダウンロード
+   3. ソースダウンロード
       1. wget https://www.php.net/distributions/php-$V.tar.xz
-   3. # php.net のダウンロードページのものと確認しとく
+   4. # php.net のダウンロードページのものと確認しとく
       1. sha256sum php-$V.tar.xz
-   4. 展開
+   5. 展開
       1. tar xf php-$V.tar.xz
-   5. configure と README.md があることを確認
+   6. configure と README.md があることを確認
       1. cd php-$V
       2. ll
 3. configure
