@@ -70,3 +70,20 @@
          1. cat ext/standard/tests/ini_info/php_ini_loaded_file.diff
             1. どうやら勝手に作られるiniファイルが原因でテストの期待値と一致しなかったらしい
          2. sapi/cli/php run-tests.php -p sapi/cli/php ext/standard/tests/ini_info/php_ini_loaded_file.phpt だと検証用のiniが生成されないので通ったっぽい
+5. インストール(make install)
+   1. make install
+   2. mkdir -p /opt/php/$V/etc
+   3. cp php.ini-development /opt/php/$V/etc/php.ini
+6. PATHを通して動作確認
+   1. パスを通す
+      1. echo "export PATH=/opt/php/$V/bin:\$PATH" >> ~/.bashrc
+      2. source ~/.bashrc
+   2. php -v
+      1. PHP 8.6.0 (cli) OK
+   3. php -m
+      1. まあ大丈夫そう
+   4. php --ini
+      1. Loaded Configuration File:"/opt/php/8.6.0/etc/php.ini"
+   5. phpinfo()をブラウザで確認してみる
+      1. echo '<?php phpinfo();' > /tmp/index.php
+      2. php -S 0.0.0.0:8000 -t /tmp
