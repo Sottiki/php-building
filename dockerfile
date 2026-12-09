@@ -34,3 +34,5 @@ RUN ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc \
                 --with-openssl \
                 --with-zlib \
                 --enable-fpm
+RUN make -j$(nproc)
+RUN make install
