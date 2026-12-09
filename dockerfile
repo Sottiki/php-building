@@ -1,7 +1,7 @@
 # ltsのUbuntu
 FROM ubuntu:26.04
 
-# 非対話モードでapt-getを実行するための環境変数を設定
+# 非対話モードでapt-getを実行するための変数を設定
 ARG DEBIAN_FRONTEND=noninteractive
 
 # 必要なパッケージをインストール

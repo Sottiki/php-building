@@ -53,13 +53,13 @@
       1. ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc --enable-mbstring --with-openssl --with-zlib --enable-fpm
          1. libssl-devのインストールが必要
       2. 前回のconfigを確認するコマンド? cat config.nice
-         1. なんか8.6のプレフィックスが抜けてた。
+         1. なんか8.6のプレフィックスが抜けてた
             1. =>ドッカー抜けたから変数が空になってた
             2. 次やるときは、`echo $V`と`V=8.6.0`を忘れないようにする
 4. コンパイするする(make)
    1. make -j"$(nproc)"
       1. -j(整数)：指定した数のコアで並列でコンパイするオプション
-      2. nprocは使えるCPUコアの数。
+      2. nprocは使えるCPUコアの数
       3. =>```Build complete.\Don't forget to run 'make test'.```
    2. make test
       1. => OK
@@ -89,3 +89,38 @@
       2. php -S 0.0.0.0:8000 -t /tmp
 
 ## やったこと -Dockerfile化編-
+手作業で行った STEP 2〜10 を Dockerfile に書き換える
+基本的に内容は上の直インストール編とおなじ
+
+1.  ベースイメージ
+    1.  そのまま
+2.  ビルド中に質問で止まらないようにする（ARG DEBIAN_FRONTEND=noninteractive）
+    1. 一度 tzdata の質問でビルドが止まったため追加
+    2. ENV ではなく ARG にして、ビルド中だけ有効
+       1. Tokyoにしたかったが、一旦後回し
+3.  必要なパッケージを1つの RUN でインストール
+    1. スクリプトの中なので apt ではなく apt-get を使った
+    2. configure のオプションと対応する -dev パッケージを明示した（--with-openssl → libssl-dev、--with-zlib → zlib1g-dev）
+    3. zlib1g-dev は libxml2-dev の依存で偶然入るが、頼らずに書いた
+    4. oniguruma（libonig-dev）は今回は入れなかった
+4.  バージョンとハッシュ値をARGにする （PHP_VERSION、PHP_SHA256）
+    1. --build-arg で別のバージョンも作れる変えるときはバージョンとハッシュ値を必ずセットで変える
+5.  ダウンロード → 検証 → 展開を、別々の RUN で行う
+    1. echo "${PHP_SHA256}  ファイル名" | sha256sum -c - で、目で見比べていた確認を自動化した一致しなければビルドが止まる
+6.  WORKDIR で展開したフォルダに移動
+    1. cd は RUN をまたいで引き継がれないため
+7.  configure → make → make install を実行
+    1. --prefix と --with-config-file-path に ${PHP_VERSION} を使い、バージョンごとにフォルダを分けた
+    2. --disable-mbregex を付けて、メンテナンスが終わった oniguruma に依存しないようにした
+    3. make -j$(nproc) で、CPU のコア数ぶん並列にコンパイルした
+8.  php.ini をコピー（php.ini-production → php.ini）
+    1. 配るイメージなので、手作業のときの開発用ではなく本番用を選んだ
+9.  PHP を PATH に追加（ENV PATH=...）
+10.  確認用のページと起動方法を用意
+    1. EXPOSE 8000 はポートを使うという宣言だけ実際にPCとつなぐのは docker run の -p
+    2. CMD は exec 形式（JSON の配列）で書いたdocker stop や Ctrl + C が php に正しく届く
+    3. 0.0.0.0 で待ち受けるのは、コンテナの外にあるブラウザから接続するため
+11.  ビルドして起動
+     1. docker build -t php-lab:8.6.0 .
+     2. docker run --rm -p 8000:8000 php-lab:8.6.0
+     3. ブラウザで http://localhost:8000 を開き、phpinfo() が表示されることを確認
