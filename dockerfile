@@ -1,9 +1,12 @@
 # ltsのUbuntu
 FROM ubuntu:26.04
 
+# 非対話モードでapt-getを実行するための環境変数を設定
+ARG DEBIAN_FRONTEND=noninteractive
+
 # 必要なパッケージをインストール
 RUN apt-get update \
-    && apt-get upgrade -y \ 
+    && apt-get upgrade -y \
     && apt-get install -y \
             vim \
             less \
@@ -14,8 +17,8 @@ RUN apt-get update \
             wget \
             ca-certificates \
             xz-utils \
-            libonig-dev \
-            libssl-dev
+            libssl-dev \
+            zlib1g-dev
 
 # PHPのバージョンを指定するため変数にしておく
 ARG PHP_VERSION=8.6.0
@@ -33,10 +36,25 @@ RUN ./configure --prefix=/opt/php/${PHP_VERSION} --with-config-file-path=/opt/ph
                 --enable-mbstring \
                 --with-openssl \
                 --with-zlib \
-                --enable-fpm
+                --enable-fpm \
+                --disable-mbregex
 RUN make -j$(nproc)
 RUN make install
 
 # PHPの設定ファイルをコピーする
 RUN mkdir -p /opt/php/${PHP_VERSION}/etc
 RUN cp php.ini-production /opt/php/${PHP_VERSION}/etc/php.ini
+
+# PHPのバイナリをPATHに追加する
+ENV PATH="/opt/php/${PHP_VERSION}/bin:${PATH}"
+
+# 確認用のページを用意する
+RUN mkdir -p /var/www/html \
+    && echo '<?php phpinfo();' > /var/www/html/index.php
+
+# ポート8000を公開する
+EXPOSE 8000
+# PHPの組み込みサーバーを起動する
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "/var/www/html"]
+
+# docker run --rm -p 8000:8000 php-buildingで起動すれば、localhost:8000でphpinfo()が確認できる

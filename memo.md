@@ -1,5 +1,4 @@
-## やったこと
-
+## やったこと - 直インストール編
 ### 環境構築練習用のために、Ubuntuの環境を用意する
 1. dockerのイメージをダウンロードする
    1. docker pull ubuntu:latest
@@ -88,3 +87,5 @@
    5. phpinfo()をブラウザで確認してみる
       1. echo '<?php phpinfo();' > /tmp/index.php
       2. php -S 0.0.0.0:8000 -t /tmp
+
+## やったこと -Dockerfile化編-
