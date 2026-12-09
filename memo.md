@@ -52,6 +52,7 @@
       4. configure => OK
    3. 他にも色々追加してみる
       1. ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc --enable-mbstring --with-openssl --with-zlib --enable-fpm
+         1. libssl-devのインストールが必要
       2. 前回のconfigを確認するコマンド? cat config.nice
          1. なんか8.6のプレフィックスが抜けてた。
             1. =>ドッカー抜けたから変数が空になってた

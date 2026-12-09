@@ -13,7 +13,9 @@ RUN apt-get update \
             libsqlite3-dev \
             wget \
             ca-certificates \
-            xz-utils
+            xz-utils \
+            libonig-dev \
+            libssl-dev
 
 # PHPのバージョンを指定するため変数にしておく
 ARG PHP_VERSION=8.6.0
@@ -24,3 +26,11 @@ WORKDIR /usr/local/src
 RUN wget https://www.php.net/distributions/php-${PHP_VERSION}.tar.xz
 RUN echo "${PHP_SHA256}  php-${PHP_VERSION}.tar.xz" | sha256sum -c -
 RUN tar xf php-${PHP_VERSION}.tar.xz
+# 展開したディレクトリに移動
+WORKDIR /usr/local/src/php-${PHP_VERSION}
+# configureしてmakeする
+RUN ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc \
+                --enable-mbstring \
+                --with-openssl \
+                --with-zlib \
+                --enable-fpm
