@@ -29,10 +29,14 @@ RUN tar xf php-${PHP_VERSION}.tar.xz
 # 展開したディレクトリに移動
 WORKDIR /usr/local/src/php-${PHP_VERSION}
 # configureしてmakeする
-RUN ./configure --prefix=/opt/php/$V --with-config-file-path=/opt/php/$V/etc \
+RUN ./configure --prefix=/opt/php/${PHP_VERSION} --with-config-file-path=/opt/php/${PHP_VERSION}/etc \
                 --enable-mbstring \
                 --with-openssl \
                 --with-zlib \
                 --enable-fpm
 RUN make -j$(nproc)
 RUN make install
+
+# PHPの設定ファイルをコピーする
+RUN mkdir -p /opt/php/${PHP_VERSION}/etc
+RUN cp php.ini-production /opt/php/${PHP_VERSION}/etc/php.ini
