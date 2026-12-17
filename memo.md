@@ -124,3 +124,37 @@
      1. docker build -t php-lab:8.6.0 .
      2. docker run --rm -p 8000:8000 php-lab:8.6.0
      3. ブラウザで http://localhost:8000 を開き、phpinfo() が表示されることを確認
+
+## やったこと -マルチステージビルド編-
+1. マルチステージビルド
+   1. 作る場所、動かす場所を分けることでイメージの容量が軽くなる
+   2. 完成品だけ持っていくようなイメージ
+   3. `AS builder` をつけると最終イメージとは別のステージが定義できる
+   4. `COPY --from=builder 元 先` でbuilderステージから別のステージへコピーできる
+2. 実行用のライブラリを入れる必要がある
+   1. ldd /opt/php/8.6.0/bin/php
+   2. dpkg -S /usr/lib/aarch64-linux-gnu/libxml2.so.16
+   3. みたいな感じでパッケージを探していく
+   4. めんどくさいのでこう
+```
+ldd /opt/php/8.6.0/bin/php \
+  | awk '/=>/ {print $3}' \
+  | xargs -n1 realpath \
+  | xargs dpkg -S \
+  | cut -d: -f1 \
+  | sort -u
+```
+3. 探したやつをインストールするコマンドをかく
+4. 他
+   1. iniファイルはあらかじめビルダーステージで作成しておくとらく
+   2. 変数は頭で定義しておくと、共通で使える
+      1. ただし、各ステージで変数を宣言する必要がある
+5. テスト
+   1. docker build -t php-building:8.6.0-multi .
+   2. docker run --rm php-building:8.6.0-multi php --ini
+      1. -> php.ini が読み込まれているか
+   3. docker run --rm php-building:8.6.0-multi php -m
+      1. -> 拡張が1段のときと同じか
+   4. docker images php-building
+      1. -> 1段のものとサイズを比べる
+   5. サイズ結構違った。面白い。

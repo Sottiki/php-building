@@ -1,5 +1,8 @@
+ARG PHP_VERSION=8.6.0
+ARG PHP_SHA256=5f84beaa3d763aee1e4feed99bf54ec692c383b322e25626807b589238c3a087
+
 # ltsのUbuntu
-FROM ubuntu:26.04
+FROM ubuntu:26.04 AS builder
 
 # 非対話モードでapt-getを実行するための変数を設定
 ARG DEBIAN_FRONTEND=noninteractive
@@ -21,8 +24,8 @@ RUN apt-get update \
             zlib1g-dev
 
 # PHPのバージョンを指定するため変数にしておく
-ARG PHP_VERSION=8.6.0
-ARG PHP_SHA256=5f84beaa3d763aee1e4feed99bf54ec692c383b322e25626807b589238c3a087
+ARG PHP_VERSION
+ARG PHP_SHA256
 
 # PHPのソースコードをダウンロードして展開する
 WORKDIR /usr/local/src
@@ -44,6 +47,22 @@ RUN make install
 # PHPの設定ファイルをコピーする
 RUN mkdir -p /opt/php/${PHP_VERSION}/etc
 RUN cp php.ini-production /opt/php/${PHP_VERSION}/etc/php.ini
+
+# ビルダーイメージから実行環境イメージを作る
+FROM ubuntu:26.04
+ARG PHP_VERSION
+
+# ビルダーイメージからPHPをコピーする
+COPY --from=builder /opt/php/${PHP_VERSION} /opt/php/${PHP_VERSION}
+
+RUN apt-get update \
+    && apt-get install -y \
+            libsqlite3-0 \
+            libssl3t64 \
+            libxml2-16 \
+            libzstd1 \
+            zlib1g \
+    && rm -rf /var/lib/apt/lists/*
 
 # PHPのバイナリをPATHに追加する
 ENV PATH="/opt/php/${PHP_VERSION}/bin:${PATH}"
