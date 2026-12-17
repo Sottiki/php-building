@@ -158,3 +158,5 @@ ldd /opt/php/8.6.0/bin/php \
    4. docker images php-building
       1. -> 1段のものとサイズを比べる
    5. サイズ結構違った。面白い。
+      1. php-building:8.6.0-multi   ed1db8775ebf        562MB          140MB
+      2. php-building:latest        bd7c7a88f0c7       2.13GB          495MB    U   
