@@ -65,6 +65,10 @@ RUN apt-get update \
                 libzstd1 \
                 zlib1g \
     && rm -rf /var/lib/apt/lists/*
+    
+# ユーザーを作成する
+RUN groupadd --system --gid 999 app \
+    && useradd --system --uid 999 --gid app --no-create-home --shell /usr/sbin/nologin app
 
 # ビルダーイメージからPHPをコピーする
 COPY --from=builder /opt/php/${PHP_VERSION} /opt/php/${PHP_VERSION}
@@ -75,6 +79,9 @@ ENV PATH="/opt/php/${PHP_VERSION}/bin:${PATH}"
 # 確認用のページを用意する
 RUN mkdir -p /var/www/html \
     && echo '<?php phpinfo();' > /var/www/html/index.php
+
+# 作成したユーザーに切り替え
+USER app
 
 # ポート8000を公開する
 EXPOSE 8000

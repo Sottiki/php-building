@@ -221,3 +221,21 @@ ldd /opt/php/8.6.0/bin/php \
                2. www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
                3. app:x:999:999::/home/app:/usr/sbin/nologin
 
+### Dockerファイルに記述する
+1. RUNにIDを999で指定して記載()
+   1. groupadd --system --gid 999 app
+   2. useradd --system --uid 999 --gid app --no-create-home --shell /usr/sbin/nologin app
+   3. 単にwww-dataでも良かったけど、linuxの知識が乏しいことを痛感したので作る方でやる
+2. USERを指定する
+   1. USER app
+   2. タイミングを間違えるとRUNコマンドの実行がUSERになるので注意する
+3. 確認 
+   1. docker run --rm php-building:8.6.0-multi whoami 
+      1. app
+   2. docker run --rm php-building:8.6.0-multi id
+      1. uid=999(app) gid=999(app) groups=999(app)
+   3. 動いているユーザー
+      1. phpinfo() -> HOME /home/appになってた
+      2. docker ps
+      3. docker top {動いているコンテナのid}
+         1. uid が999になっている！
