@@ -160,3 +160,64 @@ ldd /opt/php/8.6.0/bin/php \
    5. サイズ結構違った。面白い。
       1. php-building:8.6.0-multi   ed1db8775ebf        562MB          140MB
       2. php-building:latest        bd7c7a88f0c7       2.13GB          495MB    U   
+
+## やったこと　-コンテナの権限編-
+### コマンドを試す
+いきなりドッカーに書き始めると調べるのとかめんどくさそうなので、コンテナの中で権限、ユーザーを試し運転する
+1. php-fpm＋nginxでリクエストを捌けるようにするのが目標
+2. とりあえずユーザーを設定するとことから
+3. コマンド
+   1. whoami && id
+      1. root
+      2. uid=0(root) gid=0(root) groups=0(root)
+      3.危険なので適切なユーザーをデフォルトにしたい 
+   2. 他のユーザーとファイルの権限周りを見てみよう
+      1. getent passwd | grep www
+         1. www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+         2. これがちょうど良いか？
+      2. id www-data
+         1. uid=33(www-data) gid=33(www-data) groups=33(www-data)
+      3. ls -l /var/www/html && ls -ld /opt/php/8.6.0
+         1. total 4
+         2. -rw-r--r-- 1 root root 17 Dec  9 14:36 index.php
+            1. www-dataは読むことはできる
+         3. drwxr-xr-x 1 root root 4096 Dec  9 14:36 /opt/php/8.6.0
+            1. www-dataは実行はできる
+   3. www-dataで確認してみる
+      1. su -s /bin/bash www-data -c "whoami"
+         1. www-data
+      2. su -s /bin/bash www-data -c "php -v"
+         1. bash: line 1: php: command not found
+            1. ユーザーが変わって、パスがリセットされてるから
+            2. su -s /bin/bash www-data -c 'echo $PATH'
+      3. su -s /bin/bash www-data -c "/opt/php/8.6.0/bin/php -v"
+         1. フルパスで指定してやればちゃんとバージョンが表示された。権限で設定してある通りのことが確認できた。
+      4. su -s /bin/bash www-data -c "/opt/php/8.6.0/bin/php -S 0.0.0.0:8000 -t /var/www/html"
+         1. 起動した！
+      5. su -s /bin/bash www-data -c "touch /var/www/html/test.txt"
+         1. touch: cannot touch '/var/www/html/test.txt': Permission denied
+         2. ls -ld /var/www/html 
+            1. drwxr-xr-x 2 root root 4096 Dec  9 14:36 /var/www/html
+            2. 書込み権限がないので拒否される
+   4. 自分でユーザーをつくるなら
+      1. groupadd --system app　-> app のグループを作る
+         1. cat /etc/group -> 確認
+      2. useradd --system --gid app --no-create-home --shell /usr/sbin/nologin app
+         1. ユーザーを追加する(システム)
+         2. グループはさっき作ったapp
+         3. 必要ないのでhomeディレクトリを作成しない
+         4. ログインできないようにするために、ログインシェルはnologinを使う
+         5. ユーザー名はapp
+      3. 確認
+         1. cat /etc/passwd
+         2. getent passwd app
+            1. app:x:999:999::/home/app:/usr/sbin/nologin
+               1. homeディレクトリは作らないのに/home/appがあるのは仮置きらしい
+         3. id app
+            1. uid=999(app) gid=999(app) groups=999(app)
+         4. 比較(www-dataとroot)
+            1. getent passwd root www-data app
+               1. root:x:0:0:root:/root:/bin/bash
+               2. www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+               3. app:x:999:999::/home/app:/usr/sbin/nologin
+
