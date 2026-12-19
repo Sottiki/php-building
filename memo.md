@@ -239,3 +239,44 @@ ldd /opt/php/8.6.0/bin/php \
       2. docker ps
       3. docker top {動いているコンテナのid}
          1. uid が999になっている！
+
+## php-fpmとnginxを設定する
+1. php-fpmを動かすために設定ファイルを作成する必要があるよ
+   1. php.iniみたいな感じ
+   2. php-fpm.conf：fpm全体の設定
+   3. php-fpm.d/www.conf：web用のファイル(wwwは慣習によるものか)
+      1. 設定すれば別にappでもいい。はず。
+2. 調べる[コンテナの中]
+   1. ls /opt/php/8.6.0/etc
+      1. php-fpm.conf.default  php-fpm.d  php.ini
+         1. 雛形発見
+   2. ls /opt/php/8.6.0/etc/php-fpm.d
+      1. www.conf.default
+         1. 雛形発見
+   3. makeの時点では、hoge.cong.defaultが雛形として作成される
+   4. grep -n include php-fpm.conf.default
+      1. 142:include=/opt/php/8.6.0/etc/php-fpm.d/*.conf
+         1. .confファイル全部読み込むよ
+   5. grep -nE '^(user|group|listen) ' php-fpm.d/www.conf.default
+      1. 28:user = nobody
+      2. 29:group = nobody
+      3. 41:listen = 127.0.0.1:9000
+         1. ユーザー誰でもない&自分自身からのアクセス
+            1. 安全のためにデフォルトだとこの設定？
+   6. grep -n '^\[' /opt/php/8.6.0/etc/php-fpm.d/www.conf.default
+      1. 4:[www]
+         1. www.conf読み込むよってこと
+3. 設定ファイルを作成しよう
+   1. 今回は、現場の？やり方に則ってファイルをコンテナの外からファイル COPYする方法を採用
+      1. ドッカーファイルないで書き換えるでもいいかもだけど、差分が追いづらそうだったりするので却下。どうせなら他でやり慣れてる方がいいのもある
+   2. とりあえず、*.defaultをPC側にコピーしとく。
+      1. docker create --name tmp php-building:8.6.0-multi 
+      2. docker cp tmp:/opt/php/8.6.0/etc ./php-fpm-etc
+      3. docker rm tmp
+   3. 各ファイル作成の責務
+      1. php-fpm.conf
+         1. -> dockerfile内で.defaultをcopyする
+      2. php-fpm.d/www.conf
+         1. -> dockerfile内で.defaultをcopyする
+      3. php-fpm.d/zz-app.conf
+         1. PC側（php-building/php-fpm/）で自分で作成して、COPYでコンテナに配置する
