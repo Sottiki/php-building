@@ -303,3 +303,24 @@ ldd /opt/php/8.6.0/bin/php \
          2. [21-Dec-2026 15:52:17] ERROR: failed to post process the configuration
          3. [21-Dec-2026 15:52:17] ERROR: FPM initialization failed
             1. 権限ない？？
+      2. 色々あるらしいが、[global]でログを「標準エラー出力」に出す方法でやってみる
+         1. error_log = /proc/self/fd/2
+         2. もう一個の方はコンテナ作成時にappに権限を渡すやり方
+   7. 再起動する
+      1. docker build -t php-building:8.6.0-multi .  
+      2. docker run --rm php-building:8.6.0-multi php-fpm -t
+         1. [21-Dec-2026 16:05:22] NOTICE: configuration file /opt/php/8.6.0/etc/php-fpm.conf test is successful
+            1. エラー解決した
+      3. docker run --rm php-building:8.6.0-multi
+         1. [21-Dec-2026 16:09:09] NOTICE: [pool www] 'user' directive is ignored when FPM is not running as root
+         2. [21-Dec-2026 16:09:09] NOTICE: [pool www] 'group' directive is ignored when FPM is not running as root
+         3. [21-Dec-2026 16:09:09] NOTICE: fpm is running, pid 1
+         4. [21-Dec-2026 16:09:09] NOTICE: ready to handle connections
+      4. docker run --rm php-building:8.6.0-multi
+         1. [21-Dec-2026 16:09:09] NOTICE: [pool www] 'user' directive is ignored when FPM is not running as root
+         2. [21-Dec-2026 16:09:09] NOTICE: [pool www] 'group' directive is ignored when FPM is not running as root
+         3. [21-Dec-2026 16:09:09] NOTICE: fpm is running, pid 1
+         4. [21-Dec-2026 16:09:09] NOTICE: ready to handle connections
+            1. 起動できた！
+            2. rootじゃなくてappで起動してるから、ignoredのNOTICEが出てるけど特に問題はなし
+            3. appだから指定したzz-appで設定したユーザーとグループは上書きできないよって言ってる。今回は元々appなのでこのままでOK
