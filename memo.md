@@ -280,3 +280,26 @@ ldd /opt/php/8.6.0/bin/php \
          1. -> dockerfile内で.defaultをcopyする
       3. php-fpm.d/zz-app.conf
          1. PC側（php-building/php-fpm/）で自分で作成して、COPYでコンテナに配置する
+   4. 上書き用設定ファイルを記述する
+      1. [www]の設定
+      2. ポートを9000
+      3. ユーザーとグループをappにする
+   5. php-fpm関連をドッカーファイルに記載する
+      1. RUN cp /opt/php/${PHP_VERSION}/etc/php-fpm.conf.default /opt/php/${PHP_VERSION}/etc/php-fpm.conf
+      2. RUN cp /opt/php/${PHP_VERSION}/etc/php-fpm.d/www.conf.default /opt/php/${PHP_VERSION}/etc/php-fpm.d/www.conf
+         1. これだけだと動かなかったのでphp-fpmのパスをenvに追加
+            1. ENV PATH="/opt/php/${PHP_VERSION}/bin:/opt/php/${PHP_VERSION}/sbin:${PATH}"
+      3. COPY ./php-fpm/php-fpm.d/zz-app.conf /opt/php/${PHP_VERSION}/etc/php-fpm.d/zz-app.conf
+      4. 待ち受けは9000にしたので合わせる
+         1. EXPOSE 9000
+      5. コマンドをphp-fpmの表側で動くオプションで準備。裏側で動くモードだとドッカーのコンテナが終了しちゃうので
+         1. CMD ["php-fpm", "-F"]
+      6. phpinfo()を単体で見れなくなったので、
+         1. docker run --rm php-building:8.6.0-multi
+            1. → "ready to handle connections" と表示されれば起動OK
+   6. php-fpm起動してみる
+      1. docker run --rm php-building:8.6.0-multi php-fpm -t
+         1. [21-Dec-2026 15:52:17] ERROR: failed to open error_log (/opt/php/8.6.0/var/log/php-fpm.log): Permission denied (13)
+         2. [21-Dec-2026 15:52:17] ERROR: failed to post process the configuration
+         3. [21-Dec-2026 15:52:17] ERROR: FPM initialization failed
+            1. 権限ない？？

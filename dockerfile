@@ -47,8 +47,11 @@ RUN make -j$(nproc)
 RUN make install
 
 # PHPの設定ファイルをコピーする
-RUN mkdir -p /opt/php/${PHP_VERSION}/etc
 RUN cp php.ini-production /opt/php/${PHP_VERSION}/etc/php.ini
+
+# php-fpmの設定ファイルをコピーする
+RUN cp /opt/php/${PHP_VERSION}/etc/php-fpm.conf.default /opt/php/${PHP_VERSION}/etc/php-fpm.conf
+RUN cp /opt/php/${PHP_VERSION}/etc/php-fpm.d/www.conf.default /opt/php/${PHP_VERSION}/etc/php-fpm.d/www.conf
 
 
 # ビルダーイメージから最終的な実行環境イメージを作る
@@ -73,8 +76,11 @@ RUN groupadd --system --gid 999 app \
 # ビルダーイメージからPHPをコピーする
 COPY --from=builder /opt/php/${PHP_VERSION} /opt/php/${PHP_VERSION}
 
-# PHPのバイナリをPATHに追加する
-ENV PATH="/opt/php/${PHP_VERSION}/bin:${PATH}"
+# php-fpmの設定ファイルをコピーする
+COPY ./php-fpm/php-fpm.d/zz-app.conf /opt/php/${PHP_VERSION}/etc/php-fpm.d/zz-app.conf
+
+# PHPのバイナリ、php-fpmをPATHに追加する
+ENV PATH="/opt/php/${PHP_VERSION}/bin:/opt/php/${PHP_VERSION}/sbin:${PATH}"
 
 # 確認用のページを用意する
 RUN mkdir -p /var/www/html \
@@ -83,9 +89,11 @@ RUN mkdir -p /var/www/html \
 # 作成したユーザーに切り替え
 USER app
 
-# ポート8000を公開する
-EXPOSE 8000
-# PHPの組み込みサーバーを起動する
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "/var/www/html"]
+# ポート9000を公開する
+EXPOSE 9000
+# php-fpmをnodaemonizeで起動する
+CMD ["php-fpm", "-F"]
 
-# docker run --rm -p 8000:8000 php-building:8.6.0-multiで起動すれば、localhost:8000でphpinfo()が確認できる
+# php-fpmは単体ではブラウザから確認できない（nginxと組み合わせて使う）
+# 起動確認: docker run --rm php-building:8.6.0-multi
+#   → "ready to handle connections" と表示されれば起動OK
